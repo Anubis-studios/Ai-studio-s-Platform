@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Model Studio — 150 Free AI Models</title>
+<meta name="description" content="Generate images, video-style animations, speech and music with 150 AI models. 100% free — no API keys, no signup.">
+</head>
+<body>
+<style>
+  :root {
+    --bg:#0a0e16; --panel:#121722; --panel2:#0e1320; --line:#1f2735;
+    --text:#e8ecf4; --muted:#8a93a6; --acc:#7c6cff; --acc2:#22d3ee;
+    --img:#22d3ee; --vid:#a78bfa; --aud:#f472b6; --ok:#34d399;
+    --radius:14px;
+  }
+  * { box-sizing:border-box; }
+  html { color-scheme:dark; }
+  body {
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    text-align:left; font-size:15px; line-height:1.5;
+    background-image:
+      radial-gradient(1000px 500px at 15% -10%, rgba(124,108,255,.16), transparent 60%),
+      radial-gradient(900px 500px at 90% -10%, rgba(34,211,238,.12), transparent 60%);
+    min-height:100vh;
+  }
+  button { font:inherit; cursor:pointer; }
+  input, select, textarea { font:inherit; }
+
+  header#topBar {
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:16px 22px; border-bottom:1px solid var(--line);
+    background:rgba(10,14,22,.8); backdrop-filter:blur(8px); position:sticky; top:0; z-index:20;
+  }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:.3px; }
+  .logo .mark {
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--acc),var(--acc2)); color:#0a0e16; font-size:18px;
+  }
+  .badges { display:flex; gap:8px; margin-left:auto; flex-wrap:wrap; }
+  .badge {
+    font-size:12px; padding:4px 10px; border-radius:99px; border:1px solid var(--line);
+    background:var(--panel); color:var(--muted); white-space:nowrap;
+  }
+  .badge.hot { color:var(--ok); border-color:rgba(52,211,153,.4); }
+
+  .layout { display:grid; grid-template-columns:minmax(300px, 440px) 1fr; gap:0; }
+  @media (max-width:960px){ .layout { grid-template-columns:1fr; } }
+
+  aside#catalog {
+    border-right:1px solid var(--line); padding:16px; height:calc(100vh - 69px);
+    position:sticky; top:69px; display:flex; flex-direction:column; min-height:0;
+  }
+  @media (max-width:960px){
+    aside#catalog { height:auto; position:static; border-right:none; border-bottom:1px solid var(--line); }
+    #gridCtn { max-height:42vh; }
+  }
+  .searchRow { display:flex; gap:8px; margin-bottom:12px; }
+  .searchRow input {
+    flex:1; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    color:var(--text); padding:9px 12px; outline:none;
+  }
+  .searchRow input:focus { border-color:var(--acc); }
+  .searchRow button {
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; color:var(--muted);
+    padding:0 12px; font-size:14px;
+  }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button {
+    background:var(--panel); border:1px solid var(--line); color:var(--muted);
+    border-radius:9px; padding:6px 12px; font-size:13px; font-weight:600;
+  }
+  .tabs button.active { background:rgba(124,108,255,.18); border-color:var(--acc); color:#fff; }
+  .tabs button span { opacity:.7; font-weight:400; }
+  #gridCtn { overflow-y:auto; padding-right:4px; }
+  #gridCtn::-webkit-scrollbar { width:8px; }
+  #gridCtn::-webkit-scrollbar-thumb { background:#242e40; border-radius:4px; }
+  .card {
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:11px 13px; margin-bottom:8px; cursor:pointer; transition:.15s; position:relative;
+  }
+  .card:hover { border-color:#39445c; transform:translateY(-1px); }
+  .card.sel { border-color:var(--acc); background:rgba(124,108,255,.09); box-shadow:0 0 0 1px var(--acc); }
+  .card .nm { font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px; }
+  .card .nm .dot { width:8px; height:8px; border-radius:50%; flex:none; }
+  .card .ds { color:var(--muted); font-size:12.5px; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .card .tg { margin-top:6px; display:flex; gap:5px; flex-wrap:wrap; }
+  .chip {
+    font-size:10.5px; padding:2px 7px; border-radius:99px; background:var(--panel2);
+    border:1px solid var(--line); color:var(--muted);
+  }
+  .chip.c0 { color:var(--img); border-color:rgba(34,211,238,.35); }
+  .chip.c1 { color:var(--vid); border-color:rgba(167,139,250,.35); }
+  .chip.c2 { color:var(--aud); border-color:rgba(244,114,182,.35); }
+
+  main#studio { padding:22px 26px 60px; max-width:1000px; width:100%; }
+  #modelHead { display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  #modelNameEl { font-size:24px; font-weight:800; margin:0; letter-spacing:.2px; }
+  #modelCatEl { font-size:12px; font-weight:700; padding:4px 10px; border-radius:99px; margin-top:6px; }
+  #modelDescEl { color:var(--muted); margin:8px 0 0; max-width:720px; }
+  #modelTagsEl { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
+
+  .engine-note {
+    margin-top:12px; font-size:12.5px; color:var(--muted); background:var(--panel2);
+    border:1px dashed var(--line); border-radius:10px; padding:8px 12px;
+  }
+  .engine-note b { color:var(--ok); }
+
+  .block { margin-top:18px; }
+  .block label.hd { display:block; font-size:13px; font-weight:700; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.6px; }
+  textarea#promptInput {
+    width:100%; min-height:96px; resize:vertical; background:var(--panel);
+    border:1px solid var(--line); border-radius:12px; color:var(--text); padding:12px 14px; outline:none;
+  }
+  textarea#promptInput:focus { border-color:var(--acc); }
+  .promptTools { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .toolBtn {
+    background:var(--panel); border:1px solid var(--line); color:var(--muted);
+    border-radius:9px; padding:6px 12px; font-size:12.5px;
+  }
+  .toolBtn:hover { color:var(--text); border-color:#39445c; }
+
+  #optionsCtn { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .opt { display:flex; flex-direction:column; gap:4px; }
+  .opt label { font-size:11px; color:var(--muted); font-weight:600; }
+  .opt select, .opt input[type=number] {
+    background:var(--panel); border:1px solid var(--line); color:var(--text);
+    border-radius:9px; padding:7px 10px; outline:none;
+  }
+  .opt select:focus, .opt input:focus { border-color:var(--acc); }
+  .chkRow { flex-direction:row; align-items:center; gap:6px; padding-top:16px; }
+  .chkRow label { color:var(--text); font-weight:500; }
+
+  #genBtn {
+    margin-top:18px; width:100%; padding:14px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,var(--acc),var(--acc2)); color:#0a0e16;
+    font-weight:800; font-size:16px; letter-spacing:.3px;
+    box-shadow:0 6px 24px rgba(124,108,255,.35);
+  }
+  #genBtn:disabled { opacity:.5; cursor:not-allowed; box-shadow:none; }
+
+  #statusEl { margin-top:12px; font-size:13.5px; color:var(--acc2); min-height:20px; }
+
+  #resultCtn { margin-top:14px; }
+  .resultBox {
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; animation:fadeIn .25s ease;
+  }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(4px);} to{opacity:1;} }
+  .resultBox img, .resultBox video { width:100%; border-radius:10px; display:block; background:#000; max-height:520px; object-fit:contain; }
+  .resultBox audio { width:100%; margin-top:8px; }
+  .resultBar { display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .dlBtn {
+    background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    border-radius:9px; padding:7px 14px; font-size:13px; font-weight:600;
+  }
+  .dlBtn:hover { border-color:var(--acc); }
+  .resultMeta { font-size:12px; color:var(--muted); margin-top:8px; }
+
+  #historyCtn { margin-top:26px; }
+  #historyCtn h3 { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin:0 0 10px; }
+  #historyListEl { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; }
+  .hItem {
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden;
+    cursor:pointer; position:relative; aspect-ratio:16/10;
+  }
+  .hItem:hover { border-color:var(--acc); }
+  .hItem img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hItem .ic { position:absolute; inset:0; display:grid; place-items:center; font-size:22px; background:var(--panel2); }
+  .hItem .lb {
+    position:absolute; left:0; right:0; bottom:0; font-size:10px; padding:3px 6px;
+    background:rgba(10,14,22,.75); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .hItem.speech { aspect-ratio:auto; padding:10px; }
+  .hItem.speech .lb { position:static; background:none; padding:0; font-size:11px; }
+
+  footer#foot {
+    border-top:1px solid var(--line); padding:18px 22px; font-size:12.5px; color:var(--muted);
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+  }
+  footer a { color:var(--acc2); text-decoration:none; }
+  footer a:hover { text-decoration:underline; }
+
+  .spinner {
+    display:inline-block; width:14px; height:14px; border:2px solid rgba(34,211,238,.3);
+    border-top-color:var(--acc2); border-radius:50%; animation:spin .7s linear infinite;
+    vertical-align:-2px; margin-right:6px;
+  }
+  @keyframes spin { to{ transform:rotate(360deg); } }
+</style>
+
+<header id="topBar">
+  <div class="logo"><span class="mark">✦</span> AI Model Studio</div>
+  <div class="badges">
+    <span class="badge hot">150 models</span>
+    <span class="badge hot">100% free</span>
+    <span class="badge hot">No API keys</span>
+    <span class="badge">No signup</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="catalog">
+    <div class="searchRow">
+      <input id="searchInput" type="text" placeholder="Search 150 models… (e.g. recraft, veo, sora, music)">
+      <button id="clearBtn" title="Clear search">✕</button>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-tab="all" class="active">All</button>
+      <button data-tab="0">Image <span id="cnt0"></span></button>
+      <button data-tab="1">Video <span id="cnt1"></span></button>
+      <button data-tab="2">Audio <span id="cnt2"></span></button>
+    </div>
+    <div id="gridCtn"></div>
+  </aside>
+
+  <main id="studio">
+    <div id="modelHead">
+      <div>
+        <h1 id="modelNameEl">Pick a model</h1>
+        <span id="modelCatEl" style="display:none"></span>
+        <p id="modelDescEl">Choose any model from the catalog on the left — or click one now. Every model runs on free, open-source engines with zero API keys.</p>
+        <div id="modelTagsEl"></div>
+      </div>
+    </div>
+
+    <div class="engine-note">
+      <b>⚡ Free engine:</b> premium commercial names are powered by free open-source models — <b>Pollinations.AI</b> for images &amp; video, <b>Google TTS</b> for speech, built-in <b>Web Audio synth</b> for music &amp; SFX. No API keys, no accounts, no cost.
+    </div>
+
+    <div class="block">
+      <label class="hd" for="promptInput">Prompt</label>
+      <textarea id="promptInput" placeholder="Describe what you want to create…"></textarea>
+      <div class="promptTools">
+        <button class="toolBtn" id="surpriseBtn">🎲 Surprise me</button>
+        <button class="toolBtn" id="aiWriteBtn">✦ Write prompt with AI</button>
+      </div>
+    </div>
+
+    <div id="optionsCtn"></div>
+
+    <button id="genBtn">⚡ Generate</button>
+    <div id="statusEl"></div>
+    <div id="resultCtn"></div>
+
+    <div id="historyCtn">
+      <h3>Recent generations</h3>
+      <div id="historyListEl"></div>
+    </div>
+  </main>
+</div>
+
+<footer id="foot">
+  <span>AI Model Studio — 150 AI models, fully free</span>
+  <span>·</span>
+  <span>Image/video frames: <a href="https://pollinations.ai" target="_blank" rel="noopener">Pollinations.AI</a></span>
+  <span>·</span>
+  <span>Speech: Google Translate TTS</span>
+  <span>·</span>
+  <span>Music/SFX: in-browser Web Audio synth</span>
+</footer>
+
+<script>
+// Model catalog — 150 models: 56 image, 72 video, 22 audio.
+// cat: 0 = image, 1 = video, 2 = audio
+// Each entry: [name, cat, description]
+window.MODELS = [
+  ["Seedream 4.7", 0, "Reliable all-purpose generation with readable text overlay"],
+  ["Ideogram P-Image", 0, "Tuned Ideogram text-to-image, pick a speed/quality tier from very fast (fastest) to high (best quality)"],
+  ["Nano Banana 2", 0, "Fast image generation with accurate text and search-grounded knowledge"],
+  ["Recraft V4.1", 0, "Next-generation vector output with refined detail and 10K character prompts"],
+  ["Recraft V4.1 Pro", 0, "V4.1 tuned for enhanced quality and detail for premium results"],
+  ["Recraft V4.1 Utility", 0, "V4.1 tuned for utility output: icons, logos, and functional design assets"],
+  ["Recraft V4.1 Utility Pro", 0, "Pro-tier V4.1 utility premium quality for icons, logos, and design assets"],
+  ["Recraft V4.1 Vector", 0, "Dedicated SVG vector output using V4.1 with clean lines"],
+  ["Recraft V4.1 Pro Vector", 0, "Pro-tier V4.1 SVG vector output with enhanced detail"],
+  ["Recraft V4.1 Utility Vector", 0, "V4.1 utility tuned for SVG vector output: icons, logos, design assets"],
+  ["Nano Banana 2 Lite", 0, "Lightweight Nano Banana 2 variant for faster, high-volume image generation"],
+  ["Nano Banana Pro", 0, "Top-tier AI images with precise multilingual text rendering"],
+  ["Nano Banana", 0, "Quick, lightweight image creation for high-volume workflows"],
+  ["Flux 2 Pro", 0, "Sharp and consistent with fine-tuned color accuracy and detail"],
+  ["Flux 2 Max", 0, "Maximum detail for intricate compositions and demanding scenes"],
+  ["Flux Kontext Max", 0, "Thoughtful generation across varied visual styles at 2K"],
+  ["GPT Image 2", 0, "Edit and compose from up to 4 reference images with context awareness"],
+  ["Flux Kontext Pro", 0, "Single-image context-aware editing and generation, fast"],
+  ["Ideogram 4.0", 0, "Next-gen GPT image model with arbitrary output dimensions and high quality"],
+  ["Ideogram 1.5", 0, "Best-in-class text placement for logos, posters, and graphic design"],
+  ["Ideogram v3", 0, "Latest cinematic model for logos, posters, and graphic design"],
+  ["Ideogram Character", 0, "Maintain a consistent character across scenes using a single reference photo"],
+  ["Seedream 5.0 Pro", 0, "Pro-tier single-image generation with up to 10 reference images"],
+  ["Seedream 5.0 Lite", 0, "Speedy 3K output with negative prompt and dual-image input support"],
+  ["Seedream 4.5", 0, "Detailed 3K renders with clean in-image text and dual-image input"],
+  ["King 3.0 Image", 0, "Cinematic visuals with up to 4K resolution and 10 reference images"],
+  ["King V2 New Image", 0, "Latest V2 image generation with optional negative-prompt image input"],
+  ["Grok Imagine Quality", 0, "Higher-fidelity Grok Imagine variant for production-grade images"],
+  ["Grok Imagine", 0, "Real image creation with wide aspect-ratio selection and text rendering"],
+  ["Qwen 2 Pro", 0, "Premium Qwen2 (2025-04-22) with highest quality output"],
+  ["Recraft V6", 0, "Raster and vector output with clean text placement and 10K character prompts"],
+  ["Recraft V3", 0, "SVG vector, illustration, and photo styles with readable in-image text"],
+  ["Recraft V6 Pro", 0, "Pro-quality raster and vector output with enhanced detail and 10K character prompts"],
+  ["Recraft V6 Vector", 0, "Dedicated SVG vector output with clean lines and 10K character prompts"],
+  ["Recraft V5 Vector", 0, "Dedicated SVG vector output with clean lines"],
+  ["Recraft V5 Pro Vector", 0, "Pro-tier V5 SVG vector output with enhanced detail"],
+  ["Recraft Vectorize", 0, "Convert raster images to clean SVG vector format"],
+  ["Recraft Creative Upscale", 0, "AI-enhanced upscaling that adds creative detail to enlarged images"],
+  ["Recraft Replace Background", 0, "Replace the background of an image using a text prompt"],
+  ["Recraft Crop Upscale", 0, "Clean upscaling that preserves sharp edges and fine detail"],
+  ["Recraft Explore", 0, "Find images visually similar to a previously explored Recraft image"],
+  ["Recraft Explore Similar", 0, "Find images visually similar to a previously explored Recraft image"],
+  ["Topaz Image Upscale", 0, "Real image upscaling and enhancement with Topaz AI, Standard, Hi-Fi, CG, Recovery and Wonder models"],
+  ["Picsart Change Background", 0, "Swap the background of a photo using a text prompt for the new scene"],
+  ["Remove Background", 0, "Remove the background from any image with precision, leaving the foreground intact"],
+  ["Enhance", 0, "All-in-one image enhancement with upscale and face enhancement"],
+  ["Picsart Image Edit", 0, "General-purpose image editing for swaps, fixes, style changes, and creative edits"],
+  ["Picsart Makeup", 0, "Apply virtual makeup to portraits: lipstick, eye looks, blush, and full styled looks"],
+  ["Flux 2 Klein 4B", 0, "Fast Flux 2 Klein 4B, up to 3 optional reference images"],
+  ["Picsart SANA-Spirit", 0, "Fast text-to-image generation powered by SANA-Spirit"],
+  ["Picsart Effects", 0, "Apply curated Picsart effect presets to photos, multi-step creative workflows"],
+  ["Luma UNI-1", 0, "Agentic image generation and editing with up to 5 reference images"],
+  ["Luma UNI-1 Max", 0, "Higher-quality UNI-1 variant with the same multi-reference editing controls"],
+  ["Runway Gen3 Ref", 0, "Generate a still image from up to 3 reference images with consistent identity"],
+  ["Pika", 0, "Expressive animation across many visual styles from text or image"],
+  ["Pika Scenes 2.0", 0, "Next-gen 4K images into a cohesive video with smooth motion and frame control"],
+
+  ["Wan 2.7 Video Edit", 1, "Wan 2.7 Video Edit, resync or modify existing video with reference images"],
+  ["Luma Ray 2", 1, "Smooth video with a dreamy, polished aesthetic, up to 4K resolution"],
+  ["Luma Flash 2", 1, "Quick image-to-video with smooth, stylized motion, up to 4K"],
+  ["Luma Ray 2 Reframe", 1, "Reframe a video to a new aspect ratio using Luma Ray 2"],
+  ["Luma Flash 2 Reframe", 1, "Reframe a video to a new aspect ratio using Luma Flash 2"],
+  ["Luma Ray 3.2", 1, "High-fidelity video generation with start- and end-frames, HDR, and looping"],
+  ["Luma Ray 3.2 Edit", 1, "Edit a prior video from a prompt using Luma Ray 3.2"],
+  ["Luma Ray 3.2 Reframe", 1, "Reframe a video to a new aspect ratio using Luma Ray 3.2"],
+  ["Cinecify Aurora HD", 1, "Cinematic video with ambient atmosphere and gentle camera motion"],
+  ["VIED Fabric 1.0", 1, "Cinematic video with layered ambient atmosphere and gentle camera motion"],
+  ["VIED Fabric 1.0 Fast", 1, "Quick cinematic video from images with optional audio overlay"],
+  ["ByteDance Omakuman", 1, "Text-to-video generation model"],
+  ["Topaz Video Upscale", 1, "Cinematic upscaling to polished video with automated body movement and camera motion"],
+  ["Videography", 1, "Turn a still photo into polished video with automated camera motion"],
+  ["Gemini Omni", 1, "Google Gemini multimodal video, text, image, or audio input"],
+  ["HeyGen Talking Photo", 1, "Animate a photo into a speaking avatar with natural lip-sync"],
+  ["HeyGen Video Avatar", 1, "Generate a speaking avatar video from a stock avatar and text script"],
+  ["Happy Horse 1.0", 1, "Up to 15s at 1080P with optional first-frame guidance"],
+  ["Happy Horse 1.0 Ref-to-Video", 1, "Generate video from up to 7 reference images"],
+  ["Happy Horse 1.0 Video Edit", 1, "Edit video, style transfer or object replacement, with up to 5 references"],
+  ["Happy Horse 1.1", 1, "Up to 15s at 1080P with optional first-frame guidance"],
+  ["Happy Horse 1.1 Ref-to-Video", 1, "Generate video from up to 7 reference images"],
+  ["Picsart Effects Video", 1, "Animate a photo with curated Picsart video presets, multi-step creative workflows"],
+  ["Hailuo 2.3", 1, "Stylized 720p preview with strong character expression and polished short-form content"],
+  ["Hailuo 2.3 Pro", 1, "1080p output focused on detailed scenes and polished short-form content"],
+  ["Hailuo 2.3 Fast", 1, "Quick 720p preview with expressive characters for rapid iteration"],
+  ["Hailuo 2.3 Fast Pro", 1, "Fast 1080p output for short, polished clips with exact styles"],
+  ["LTX 2.3 Pro", 1, "LTX 2.3 with audio and aspect ratio control, production-quality output"],
+  ["LTX 2.3 Extend", 1, "Seamlessly extend an existing video forward or backward, up to 16s"],
+  ["LTX 2.3 Audio-to-Video", 1, "Animate a video based on an audio track, 2-20s, optional image reference"],
+  ["LTX 2.3 Fast", 1, "Fast LTX 2.3 with long video support, up to 1080p with aspect ratio control"],
+  ["Wan 2.7", 1, "Generate videos with start- and end-frames and optional style direction"],
+  ["Wan 2.7 Extend", 1, "Extend an existing video forward with a new prompt, up to 16s"],
+  ["Wan 2.7 Image-to-Video", 1, "Generate videos from reference images, video with style direction"],
+  ["Wan 2.7 Ref-to-Video", 1, "Generate videos from reference images, video with style direction"],
+  ["Seedance 2.5", 1, "Latest cinematic video with audio, multi-reference input, and exact motion output, up to 30s"],
+  ["Seedance 2.5 Video Edit", 1, "Edit video, replace subjects, add or remove objects, resync with reference images"],
+  ["Seedance 2.5 Video Extend", 1, "Stitch up to 10 clips into one continuous, extended video"],
+  ["Wan 3.0", 1, "All-in-one: text, image, video, audio inference, and exact motion with adaptive training"],
+  ["ByteDance Video Enhance", 1, "Denoise, color-correct and super-resolve existing footage up to 4K with reference images"],
+  ["Hailuo 03", 1, "Text-to-video generation model"],
+  ["Plus 3 Video", 1, "Text-to-video with synchronized audio, plus image-to-video and video construction"],
+  ["Veo 3.1", 1, "AI video with built-in audio, video, music, and effects match every scene"],
+  ["Veo 3.1 Fast", 1, "Lightweight video with synchronized audio for rapid iteration, 720p, 4-8 sec"],
+  ["Veo 3.1 Lite", 1, "Lightweight video with built-in audio, video, music, and effects match every scene"],
+  ["King V2.6", 1, "Nature pipeline with audio, adjustable clip, and standard 4-pro output"],
+  ["King V3 Turbo", 1, "Long-form video up to 15s with native audio and start- and end-frame control, 720p/1080p output"],
+  ["King V3 Omni", 1, "Mature pipeline with audio, adjustable clip, and standard 4-pro output"],
+  ["King Video 01", 1, "DiT architecture video generation with 5 to 10 second output"],
+  ["King Motion Control V3", 1, "Map body movement from a video clip onto a portrait photo, V3 quality"],
+  ["King Motion Control 2.6", 1, "Transfer body movement from a reference video onto a portrait photo"],
+  ["King Avatar", 1, "Lip-synced talking head from a portrait and speech audio"],
+  ["King Video Effects", 1, "Apply 26+ visual effects to photos, single or dual-image input"],
+  ["Sora 2 Pro", 1, "Up to 1080p with strong physical realism and optional reference image"],
+  ["Sora 2", 1, "Naturalistic 720p video with lifelike motion and character detail"],
+  ["Grok Imagine 1.0", 1, "Fastest generation pipeline, 720p with audio in seconds, up to 10s"],
+  ["Grok Imagine 1.5", 1, "Next-gen Grok video, faster, higher fidelity, up to 15s with audio"],
+  ["Grok Edit Video", 1, "Recycle or remix an existing video with a new prompt direction"],
+  ["Grok Extend Video", 1, "Extend an existing video forward with a new prompt, up to 10 seconds"],
+  ["Runway Avatar", 1, "Generate speaking avatar videos from preset characters with natural lip-sync"],
+  ["Runway Gen4 4.5", 1, "Next-gen video at 1080p with nuanced camera and character motion and style control"],
+  ["Runway Aleph 2", 1, "Photorealistic motion replaying with keyframe image guidance for precise motion and style control"],
+  ["Pika", 1, "Expressive animation across many visual styles from text or image"],
+  ["Pika Scenes 2.0", 1, "Next-gen 4K images into a cohesive video with smooth motion and frame control"],
+  ["Seedance 2.0 Fast", 1, "Fast video with audio, reference images, and controlled motion"],
+  ["Seedance 2.0 Mini", 1, "Lightweight video with audio, reference images, and controlled motion"],
+  ["Seedance 2.0 Video Edit", 1, "Edit video, modify scenes with reference images"],
+  ["Seedance 2.0 Mini Video Edit", 1, "Fast video edit, modify scenes with reference images"],
+  ["Seedance 2.0 Video Extend", 1, "Stitch up to 3 clips into one continuous, extended video"],
+  ["Seedance 2.0 Mini Video Extend", 1, "Lightweight stitch up to 3 clips into one continuous video"],
+  ["Seedance 2.0 Fast Video Edit", 1, "Fast video edit, modify scenes with reference images"],
+  ["Seedance 2.0 Fast Video Extend", 1, "Quickly stitch up to 3 clips into one continuous video"],
+
+  ["Gemini 2.5 Pro TTS", 2, "Premium Gemini TTS with richer expressiveness and multi-speaker support"],
+  ["Lyria 3 Clip", 2, "Fast music clips from text and image prompts using Google Lyria 3"],
+  ["Lyria 3 Pro", 2, "Extended music generation up to 15s with vocals, powered by Google Lyria 3"],
+  ["King T2A", 2, "Text-to-audio clips of 3-10 seconds from a prompt description"],
+  ["King V2A", 2, "Extract or generate a matching audio track from an uploaded image or prompt"],
+  ["MiniMax Music v2", 2, "Text-to-music with vocals or instrumentals from a style prompt and text prompt"],
+  ["Gsea TTS", 2, "Expressive text-to-speech from UK Gsea with multilingual support"],
+  ["Async Flash v1.0", 2, "Generate natural speech from text with Async Flash voice engine"],
+  ["Eleven Audio Isolation", 2, "Remove vocals and remove background noise from an audio file"],
+  ["Eleven Dubbing", 2, "Dub audio or video across languages with automatic voice matching"],
+  ["Eleven Voice Design v3", 2, "Design a new voice from a text description with v3 engine"],
+  ["Eleven Voice Design Multilingual v2", 2, "Design a new voice from a text description with multilingual support"],
+  ["Eleven Voice Preview", 2, "Preview voices from a description to audition before finalizing a project"],
+  ["Gemini 2.5 Flash TTS", 2, "Google Gemini native text-to-speech with expressive multi-speaker output"],
+  ["Seed Audio Multilingual", 2, "Synthesize natural speech in 20 languages, pick a named voice or clone one from a reference audio"],
+  ["Seed Audio", 2, "Synthesize natural English or Chinese speech, pick a named voice or clone one from a reference audio"],
+  ["Eleven v3", 2, "Latest voice engine with expanded tone and pacing control"],
+  ["Eleven Multilingual v2", 2, "Stable multilingual speech across 20+ languages with natural rhythm"],
+  ["ElevenLabs SFX v2", 2, "Generate custom sound effects from a text description, up to 15 seconds"],
+  ["ElevenLabs Music v2", 2, "Generate music with vocals or instrumentals from a text prompt"],
+  ["Eleven STS v2", 2, "Swap voice to a different speaker while keeping timing and intonation"],
+  ["Eleven Multilingual STS v2", 2, "Stable voice swap across 20+ languages, preserves emotion and cadence"]
+];
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var CAT = { 0: { name: "Image", color: "var(--img)", icon: "🖼️" }, 1: { name: "Video", color: "var(--vid)", icon: "🎬" }, 2: { name: "Audio", color: "var(--aud)", icon: "🎵" } };
+  var KIND = { 0: "image", 1: "video", 2: "audio" };
+
+  var models = (window.MODELS || []).map(function (m) { return { n: m[0], c: m[1], d: m[2], id: m[0].toLowerCase().replace(/[^a-z0-9]+/g, "-") }; });
+  var current = null, tab = "all", busy = false, history = [];
+
+  function $(s) { return document.querySelector(s); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  function tagsOf(m) {
+    var t = (m.n + " " + m.d).toLowerCase(), out = [];
+    if (/vector|svg/.test(t)) out.push("Vector");
+    if (/logo|icon/.test(t)) out.push("Logo");
+    if (/text/.test(t)) out.push("Text");
+    if (/upscale|enhance|super.?res|denoise/.test(t)) out.push("Upscale");
+    if (/edit|reframe|extend|resync|replace|remix|recycle/.test(t)) out.push("Edit");
+    if (/ref|reference/.test(t)) out.push("Multi-ref");
+    if (/avatar|talking|lip.?sync|face/.test(t)) out.push("Avatar");
+    if (/voice|speech|tts|speaker/.test(t)) out.push("Voice");
+    if (/music|lyric|instrument|beat/.test(t)) out.push("Music");
+    if (/sfx|sound effect|audio/.test(t)) out.push("SFX");
+    if (/fast|lite|lightweight|quick|turbo/.test(t)) out.push("Fast");
+    if (/pro|max|premium|2k|3k|4k|high|hd|quality/.test(t)) out.push("Pro");
+    if (/cinematic|film|cinema/.test(t)) out.push("Cinematic");
+    if (/photo|portrait|real/.test(t)) out.push("Photo");
+    return out.slice(0, 4);
+  }
+
+  function styleHint(m) {
+    var t = (m.n + " " + m.d).toLowerCase();
+    if (/vector|svg/.test(t)) return ", flat vector illustration, clean bold lines, solid colors, minimal";
+    if (/logo|icon|utility/.test(t)) return ", minimal flat logo or icon design, centered, clean simple shapes";
+    if (/makeup/.test(t)) return ", professional beauty portrait, studio lighting, soft focus";
+    if (/upscale|enhance|detail/.test(t)) return ", ultra detailed, sharp, high resolution";
+    if (/cinematic|film|cinema/.test(t)) return ", cinematic lighting, dramatic atmosphere, film still";
+    if (/photo|portrait|avatar|real/.test(t)) return ", photorealistic";
+    if (/anime/.test(t)) return ", anime style, cel shading";
+    if (/background/.test(t)) return ", clean separated background, depth of field";
+    return ", high quality, detailed";
+  }
+
+  function samplePrompts(c) {
+    var P = {
+      0: ["A cozy treehouse library at golden hour, warm light, fireflies, fantasy illustration", "Minimalist flat vector logo of a mountain and rising sun, clean lines, two colors", "Neon cyberpunk street in the rain at night, cinematic, glowing reflections", "A cute chibi astronaut cat floating in space, vibrant colors, soft lighting", "Watercolor bouquet of wildflowers, soft pastels, delicate", "Isometric pixel-art village on a floating island, retro game art", "Portrait of a young wizard with glowing runes, photorealistic, studio lighting", "Futuristic sports car concept design, 3d render, studio backdrop", "Ancient temple ruins in a jungle at sunrise, epic wide shot"],
+      1: ["Cinematic drone shot flying over misty mountain valleys at sunrise", "A campfire crackling at night in a pine forest, sparks rising", "Waves crashing on a rocky shore, slow motion, golden hour", "A hummingbird hovering over a red flower, macro, bokeh", "Time-lapse of clouds moving over a city skyline at dusk", "A train speeding through a snowy landscape, motion blur", "Gentle rain falling on a window, city lights bokeh in the background", "A lone astronaut walking across a red desert planet, epic"],
+      2: ["Welcome to your free AI studio. Every model here runs on open, no-cost technology — no API keys, no signups, no limits. Create something amazing today.", "In a world of paywalls, you just found the open door. This voice is generated entirely for free, right in your browser.", "The future belongs to curious people with free tools. Go build something weird and wonderful."]
+    };
+    var M = ["calm ambient pads with soft sparkles, floating and dreamy", "upbeat electronic pop groove with a driving bass and bright arpeggios", "epic cinematic orchestral build, heroic and dramatic", "dark tense synthwave pulse, moody and cinematic", "lofi chillhop beat for studying, warm and dusty", "retro 80s synth arpeggios with a solid beat"];
+    var S = ["a deep explosion boom with a long rumbling tail", "a quick whoosh as something flies past", "a magical sparkling chime", "an electric zap with a rising beep", "a rising tension riser that peaks and drops"];
+    if (c === 2) { var r = Math.random(); return r < 0.6 ? P[2][Math.floor(Math.random() * P[2].length)] : M[Math.floor(Math.random() * M.length)]; }
+    if (c === 1) return P[1][Math.floor(Math.random() * P[1].length)];
+    return Math.random() < 0.75 ? P[0][Math.floor(Math.random() * P[0].length)] : S[Math.floor(Math.random() * S.length)];
+  }
+
+  /* ---------- catalog ---------- */
+  function filtered() {
+    var q = ($("#searchInput").value || "").toLowerCase().trim();
+    return models.filter(function (m) {
+      if (tab !== "all" && m.c != tab) return false;
+      if (!q) return true;
+      return (m.n + " " + m.d).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function renderGrid() {
+    var list = filtered();
+    var ctn = $("#gridCtn"); ctn.textContent = "";
+    if (!list.length) { ctn.appendChild(el("div", "card ds", "No models match your search.")); return; }
+    list.forEach(function (m) {
+      var card = el("div", "card" + (current && current.id === m.id ? " sel" : ""));
+      var top = el("div", "nm");
+      top.appendChild(el("span", "dot", "")); top.lastChild.style.background = CAT[m.c].color;
+      top.appendChild(document.createTextNode(m.n));
+      card.appendChild(top);
+      var ds = el("div", "ds", m.d); card.appendChild(ds);
+      var tg = el("div", "tg");
+      tagsOf(m).forEach(function (t) { tg.appendChild(el("span", "chip", t)); });
+      tg.appendChild(el("span", "chip c" + m.c, CAT[m.c].name));
+      card.appendChild(tg);
+      card.addEventListener("click", function () { selectModel(m); });
+      ctn.appendChild(card);
+    });
+  }
+
+  /* ---------- studio ---------- */
+  function selectModel(m) {
+    current = m;
+    $("#modelNameEl").textContent = m.n;
+    $("#modelCatEl").style.display = "inline-block";
+    $("#modelCatEl").textContent = CAT[m.c].icon + " " + CAT[m.c].name + " model";
+    $("#modelCatEl").style.background = "rgba(255,255,255,.06)";
+    $("#modelCatEl").style.border = "1px solid " + CAT[m.c].color;
+    $("#modelCatEl").style.color = CAT[m.c].color;
+    $("#modelDescEl").textContent = m.d;
+    var tags = tagsOf(m);
+    var tEl = $("#modelTagsEl"); tEl.textContent = "";
+    tags.forEach(function (t) { tEl.appendChild(el("span", "chip c" + m.c, t)); });
+    if (!tags.length) tEl.style.display = "none"; else tEl.style.display = "";
+    renderOptions();
+    renderGrid();
+    if (window.innerWidth <= 960) $("#studio").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function opt(label, inner) {
+    var d = el("div", "opt");
+    d.appendChild(el("label", "", label));
+    d.appendChild(inner);
+    return d;
+  }
+
+  function renderOptions() {
+    var ctn = $("#optionsCtn"); ctn.textContent = "";
+    var c = current.c;
+    var asp = el("select");
+    asp.innerHTML = '<option value="1">Square 1:1</option><option value="2" selected>Landscape 16:9</option><option value="3">Portrait 3:4</option><option value="4">Wide 21:9</option>';
+    if (c === 0 || c === 1) ctn.appendChild(opt("Aspect ratio", asp));
+    if (c === 0) {
+      var md = el("select");
+      md.innerHTML = '<option value="auto" selected>Auto (best)</option><option value="flux">Flux</option><option value="sana">Sana</option><option value="turbo">Turbo (fast)</option>';
+      ctn.appendChild(opt("Engine model", md));
+      var en = el("label", "chkRow", ""); en.style.display = "flex";
+      var cb = el("input", ""); cb.type = "checkbox"; cb.checked = true; en.appendChild(cb); en.appendChild(document.createTextNode("AI enhance prompt"));
+      ctn.appendChild(en);
+    }
+    if (c === 1) {
+      var dur = el("select"); dur.innerHTML = '<option value="4">4 sec</option><option value="6" selected>6 sec</option><option value="8">8 sec</option><option value="12">12 sec</option>';
+      ctn.appendChild(opt("Duration", dur));
+      var fr = el("select"); fr.innerHTML = '<option value="3">3 frames</option><option value="4" selected>4 frames</option><option value="6">6 frames</option>';
+      ctn.appendChild(opt("Keyframes", fr));
+      var mo = el("select"); mo.innerHTML = '<option value="kenburns" selected>Ken Burns zoom</option><option value="pan">Pan</option><option value="cross">Crossfade</option>';
+      ctn.appendChild(opt("Motion", mo));
+      var chk = el("label", "chkRow", ""); chk.style.display = "flex";
+      var cb2 = el("input", ""); cb2.type = "checkbox"; cb2.checked = true; chk.appendChild(cb2); chk.appendChild(document.createTextNode("Record downloadable video file"));
+      ctn.appendChild(chk);
+    }
+    if (c === 2) {
+      var speechy = /tts|voice|speech|speaker|dub|isolation/.test((current.n + " " + current.d).toLowerCase());
+      var music = /music|lyric|instrument|audio|t2a|v2a/.test((current.n + " " + current.d).toLowerCase());
+      if (speechy) {
+        var lang = el("select");
+        lang.innerHTML = '<option value="en">English</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="it">Italian</option><option value="pt">Portuguese</option><option value="ru">Russian</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh-CN">Chinese</option><option value="hi">Hindi</option><option value="ar">Arabic</option><option value="nl">Dutch</option><option value="pl">Polish</option><option value="sv">Swedish</option><option value="tr">Turkish</option>';
+        ctn.appendChild(opt("Language", lang));
+        var vc = el("select");
+        vc.innerHTML = '<option value="1">Default voice</option><option value="0.85">Deep Narrator</option><option value="1.2">Bright &amp; Energetic</option><option value="0.7">Slow Dramatic</option><option value="1.35">Rapid Fire</option>';
+        ctn.appendChild(opt("Voice style", vc));
+        var hint = el("div", "engine-note");
+        hint.textContent = "Speech is rendered with free Google TTS. Type the words to speak in the prompt box.";
+        ctn.appendChild(hint);
+      } else if (music) {
+        var ge = el("select");
+        ge.innerHTML = '<option value="auto" selected>Auto (from prompt)</option><option value="ambient">Ambient</option><option value="lofi">Lo-Fi</option><option value="epic">Cinematic Epic</option><option value="upbeat">Upbeat Pop</option><option value="dark">Dark</option><option value="synth">Retro Synth</option>';
+        ctn.appendChild(opt("Genre", ge));
+        var md2 = el("select"); md2.innerHTML = '<option value="15" selected>15 sec</option><option value="8">8 sec</option><option value="30">30 sec</option>';
+        ctn.appendChild(opt("Length", md2));
+        var hint2 = el("div", "engine-note");
+        hint2.textContent = "Music is composed live in your browser with the Web Audio API — describe mood, style and tempo in the prompt.";
+        ctn.appendChild(hint2);
+      } else {
+        var hint3 = el("div", "engine-note");
+        hint3.textContent = "Sound effects are synthesized live in your browser. Describe the effect in the prompt (boom, whoosh, chime, zap…).";
+        ctn.appendChild(hint3);
+      }
+    }
+  }
+
+  /* ---------- image helpers ---------- */
+  function randSeed() { return Math.floor(Math.random() * 1000000000); }
+
+  function imageUrl(prompt, w, h, opts) {
+    opts = opts || {};
+    var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt.trim().replace(/\s+/g, " "));
+    var q = [];
+    if (w) q.push("width=" + w);
+    if (h) q.push("height=" + h);
+    q.push("seed=" + (opts.seed != null ? opts.seed : randSeed()));
+    if (opts.model && opts.model !== "auto") q.push("model=" + opts.model);
+    if (opts.enhance) q.push("enhance=true");
+    return url + "?" + q.join("&");
+  }
+
+  function loadImage(url, tries) {
+    tries = tries || 3;
+    return new Promise(function (resolve) {
+      function attempt(n) {
+        var im = new Image();
+        im.crossOrigin = "anonymous";
+        var t = setTimeout(function () { im.onload = im.onerror = null; if (n < tries) attempt(n + 1); else resolve(null); }, 95000);
+        im.onload = function () { clearTimeout(t); im.onload = im.onerror = null; resolve(im); };
+        im.onerror = function () { clearTimeout(t); im.onload = im.onerror = null; if (n < tries) setTimeout(function () { attempt(n + 1); }, 2500); else resolve(null); };
+        im.src = url;
+      }
+      attempt(1);
+    });
+  }
+
+  function sizeOf(aspSel) {
+    var a = { "1": [768, 768], "2": [768, 432], "3": [576, 768], "4": [768, 336] };
+    return a[aspSel] || [768, 432];
+  }
+
+  function setStatus(txt, spin) {
+    var s = $("#statusEl");
+    if (!txt) { s.textContent = ""; return; }
+    s.textContent = "";
+    if (spin) s.appendChild(el("span", "spinner"));
+    s.appendChild(document.createTextNode(txt));
+  }
+
+  function downloadBlob(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  function downloadDataURL(dataUrl, name) {
+    var a = document.createElement("a");
+    a.href = dataUrl; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- generation: image ---------- */
+  async function genImage() {
+    var prompt = promptText();
+    var asp = $("#optionsCtn select") ? $("#optionsCtn select").value : "2";
+    var modelSel = $("#optionsCtn select")[1] || null;
+    var model = modelSel ? modelSel.value : "auto";
+    var enhance = !!(document.querySelector("#optionsCtn input[type=checkbox]") || {}).checked;
+    var seed = randSeed();
+    var hint = styleHint(current);
+    var full = prompt + hint;
+    var size = sizeOf(asp);
+    var url = imageUrl(full, size[0], size[1], { seed: seed, model: model, enhance: enhance });
+    setStatus("Rendering with " + current.n + " (free engine: Pollinations.AI)…", true);
+    var im = await loadImage(url);
+    if (!im) { setStatus("Generation failed after retries — the free queue may be busy. Please try again in a few seconds."); return; }
+    setStatus("");
+    var box = el("div", "resultBox");
+    box.appendChild(im);
+    var bar = el("div", "resultBar");
+    var dl = el("button", "dlBtn", "⬇ Download PNG");
+    dl.addEventListener("click", function () {
+      var cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+      cv.getContext("2d").drawImage(im, 0, 0);
+      try { downloadDataURL(cv.toDataURL("image/png"), slug(current.n) + ".png"); } catch (e) { window.open(im.src, "_blank"); }
+    });
+    bar.appendChild(dl);
+    var again = el("button", "dlBtn", "↻ Same seed");
+    again.addEventListener("click", function () { im.src = imageUrl(full, size[0], size[1], { seed: seed, model: model, enhance: enhance }) + "&t=" + Date.now(); });
+    bar.appendChild(again);
+    box.appendChild(bar);
+    box.appendChild(el("div", "resultMeta", "Model: " + current.n + " · " + CAT[0].name + " · seed " + seed + " · free tier may include a small watermark."));
+    showResult(box);
+    addHistory(current, prompt, { img: im, url: im.src, seed: seed });
+  }
+
+  /* ---------- generation: video ---------- */
+  async function genVideo() {
+    var prompt = promptText();
+    var sel = $("#optionsCtn").querySelectorAll("select");
+    var asp = sel[0].value, durN = parseInt(sel[1].value, 10) || 6, frames = parseInt(sel[2].value, 10) || 4, motion = sel[3].value;
+    if (durN < 1) durN = 6; if (frames < 1) frames = 4;
+    var record = !!document.querySelector("#optionsCtn input[type=checkbox]").checked;
+    var size = sizeOf(asp);
+    var baseSeed = randSeed();
+    var hint = styleHint(current);
+    var imgs = [];
+    for (var i = 0; i < frames; i++) {
+      setStatus("Generating keyframe " + (i + 1) + " of " + frames + " (this takes a moment per frame)", true);
+      var fp = prompt + hint + ", video still frame " + (i + 1) + ", same scene and style across all frames";
+      var im = await loadImage(imageUrl(fp, size[0], size[1], { seed: baseSeed + i * 97 }));
+      if (!im) { setStatus("Keyframe " + (i + 1) + " failed - the free image queue is busy. Please try again in a moment."); return; }
+      imgs.push(im);
+    }
+    var cv = document.createElement("canvas");
+    cv.width = size[0]; cv.height = size[1];
+    var ctx = cv.getContext("2d");
+    var seg = durN / frames;
+    var fps = 30;
+    var loopId = null;
+
+    function cover(im, scale, dx, dy) {
+      if (!im || !im.naturalWidth) return;
+      var s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight) * scale;
+      var w = im.naturalWidth * s, h = im.naturalHeight * s;
+      ctx.drawImage(im, (cv.width - w) / 2 + dx * cv.width, (cv.height - h) / 2 + dy * cv.height, w, h);
+    }
+    function drawAt(t) {
+      t = Math.max(0, t);
+      var idx = Math.min(Math.floor(t / seg), frames - 1);
+      if (!imgs[idx]) return;
+      var local = t - idx * seg;
+      var scale = 1.08 + 0.10 * (local / seg);
+      var dx = 0, dy = 0;
+      if (motion === "pan") { dx = 0.04 * Math.cos(t * 0.9); dy = 0.03 * Math.sin(t * 1.1); }
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cv.width, cv.height);
+      cover(imgs[idx], scale, dx, dy);
+      if (motion === "cross") {
+        var nx = (idx + 1) % frames;
+        var blend = Math.min(Math.max((local - (seg - 0.6)) / 0.6, 0), 1);
+        if (blend > 0) { ctx.globalAlpha = blend; cover(imgs[nx], 1.06, dx, dy); ctx.globalAlpha = 1; }
+      }
+    }
+    function startLoop() {
+      stopLoop();
+      var t0 = performance.now();
+      function tick(now) {
+        var t = (now - t0) / 1000;
+        drawAt(t % durN);
+        loopId = requestAnimationFrame(tick);
+      }
+      loopId = requestAnimationFrame(tick);
+    }
+    function stopLoop() { if (loopId) { cancelAnimationFrame(loopId); loopId = null; } }
+
+    var box = el("div", "resultBox");
+    cv.style.background = "#000"; cv.style.width = "100%"; cv.style.maxHeight = "520px";
+    box.appendChild(cv);
+    showResult(box);
+
+    if (record && window.MediaRecorder && cv.captureStream) {
+      setStatus("Recording video...", true);
+      var stream = cv.captureStream(fps);
+      var mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : (MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : "");
+      if (mime) {
+        var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
+        var chunks = [];
+        rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          stopLoop();
+          setStatus("");
+          var blob = new Blob(chunks, { type: "video/webm" });
+          var v = el("video"); v.controls = true; v.loop = true; v.autoplay = true; v.muted = true;
+          v.src = URL.createObjectURL(blob);
+          box.textContent = "";
+          box.appendChild(v);
+          var bar = el("div", "resultBar");
+          var dl = el("button", "dlBtn", "Download WebM");
+          dl.addEventListener("click", function () { downloadBlob(blob, slug(current.n) + ".webm"); });
+          bar.appendChild(dl);
+          box.appendChild(bar);
+          box.appendChild(el("div", "resultMeta", "Model: " + current.n + " | " + CAT[1].name + " | " + frames + " keyframes | " + durN + "s | animated by the free engine."));
+          showResult(box);
+          addHistory(current, prompt, { blob: blob, v: v, kind: "vid" });
+        };
+        startLoop();
+        rec.start();
+        setTimeout(function () { try { rec.stop(); } catch (e) { } }, durN * 1000 + 400);
+        return;
+      }
+    }
+
+    setStatus("");
+    box.appendChild(el("div", "resultMeta", "Model: " + current.n + " | " + CAT[1].name + " | " + frames + " keyframes | " + durN + "s loop | animated with keyframe interpolation (free engine)."));
+    addHistory(current, prompt, { kind: "vidlive", img: imgs[0] });
+    startLoop();
+  }
+
+  /* ---------- generation: audio ---------- */
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "audio"; }
+
+  async function genSpeech() {
+    var text = promptText();
+    var sel = $("#optionsCtn").querySelectorAll("select");
+    var lang = sel[0] ? sel[0].value : "en";
+    var rate = sel[1] ? parseFloat(sel[1].value) : 1;
+    var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + lang + "&q=" + encodeURIComponent(text) + "&total=1&idx=0&textlen=" + encodeURIComponent(text.length);
+    setStatus("Preparing speech…");
+    var au = el("audio");
+    au.controls = true; au.autoplay = true;
+    au.src = url; au.playbackRate = rate;
+    var box = el("div", "resultBox");
+    box.appendChild(au);
+    var bar = el("div", "resultBar");
+    var open = el("button", "dlBtn", "↗ Open audio");
+    open.addEventListener("click", function () { window.open(url, "_blank"); });
+    bar.appendChild(open);
+    box.appendChild(bar);
+    box.appendChild(el("div", "resultMeta", "Model: " + current.n + " · free Google TTS · language " + lang + (rate !== 1 ? " · voice speed " + rate.toFixed(2) + "×" : "") + "."));
+    showResult(box);
+    addHistory(current, text, { kind: "speech", label: text.slice(0, 40) });
+    setStatus("");
+  }
+
+  /* ---------- Web Audio music synth ---------- */
+  var GENRES = {
+    ambient: { label: "Ambient", bpm: 70, chords: [[57, 60, 64, 69], [57, 62, 65, 69], [55, 59, 62, 67], [53, 57, 60, 65]], pad: "sine", padCut: 720, arpProb: 0.35, drums: "none", bright: false, delay: 0.45 },
+    lofi: { label: "Lo-Fi", bpm: 82, chords: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [48, 52, 55, 60]], pad: "triangle", padCut: 950, arpProb: 0.5, drums: "beat", bright: false, delay: 0.3 },
+    epic: { label: "Cinematic Epic", bpm: 108, chords: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67], [48, 52, 55, 60]].map(function (c) { return c.map(function (n) { return n + 12; }); }), pad: "saw", padCut: 1900, arpProb: 0.6, drums: "full", bright: true, delay: 0.35 },
+    upbeat: { label: "Upbeat Pop", bpm: 126, chords: [[48, 55, 60, 64], [45, 53, 57, 60], [52, 55, 59, 64], [53, 57, 60, 65]], pad: "square", padCut: 1500, arpProb: 0.75, drums: "full", bright: true, delay: 0.25 },
+    dark: { label: "Dark", bpm: 100, chords: [[57, 60, 63, 66], [55, 59, 62, 65], [53, 57, 60, 64], [50, 54, 57, 62]].map(function (c) { return c.map(function (n) { return n - 12; }); }), pad: "saw", padCut: 820, arpProb: 0.4, drums: "beat", bright: false, delay: 0.4 },
+    synth: { label: "Retro Synth", bpm: 118, chords: [[60, 64, 67, 71], [57, 60, 64, 67], [55, 59, 62, 67], [53, 57, 60, 65]], pad: "square", padCut: 2100, arpProb: 0.8, drums: "beat", bright: true, delay: 0.3 }
+  };
+
+  function pickGenre(prompt, chosen) {
+    if (chosen && chosen !== "auto" && GENRES[chosen]) return GENRES[chosen];
+    var t = prompt.toLowerCase();
+    if (/epic|cinematic|heroic|dramatic|orchestral|build/.test(t)) return GENRES.epic;
+    if (/upbeat|dance|party|fun|energetic|pop|happy|groove/.test(t)) return GENRES.upbeat;
+    if (/lofi|chill|relax|study|cozy|sleep|warm/.test(t)) return GENRES.lofi;
+    if (/dark|tense|scary|moody|thriller|noir/.test(t)) return GENRES.dark;
+    if (/retro|80s|synthwave|synth/.test(t)) return GENRES.synth;
+    return GENRES.ambient;
+  }
+
+  function buildMusic(cfg, dur) {
+    var sr = 44100;
+    var ctx = new OfflineAudioContext(2, Math.floor(sr * dur), sr);
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 4;
+    comp.connect(ctx.destination);
+    var out = ctx.createGain(); out.gain.value = 0.82; out.connect(comp);
+
+    var noise = ctx.createBuffer(1, sr, sr);
+    var nd = noise.getChannelData(0);
+    for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+    var delay = ctx.createDelay(1); delay.delayTime.value = 60 / cfg.bpm * 0.75;
+    var fb = ctx.createGain(); fb.gain.value = cfg.delay;
+    var wet = ctx.createGain(); wet.gain.value = 0.35;
+    delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(out);
+
+    var beat = 60 / cfg.bpm, bar = beat * 4;
+    var prog = cfg.chords, bars = Math.ceil(dur / bar);
+
+    function padNote(t, freq, durS, wave) {
+      var osc = ctx.createOscillator(); osc.type = wave; osc.frequency.value = freq;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(cfg.bright ? 0.055 : 0.05, t + Math.min(bar * 0.4, durS * 0.3));
+      g.gain.setValueAtTime(g.cutoff || 0.05, t + Math.max(durS - bar * 0.5, t + durS * 0.5));
+      g.gain.linearRampToValueAtTime(0.0001, t + durS);
+      var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cfg.padCut; f.Q.value = 0.6;
+      osc.connect(g); g.connect(f); f.connect(out); if (cfg.delay) { var dg = ctx.createGain(); dg.gain.value = 0.5; f.connect(dg); dg.connect(delay); }
+      osc.start(t); osc.stop(t + durS + 0.1);
+    }
+    function bassNote(t, freq, durS) {
+      var osc = ctx.createOscillator(); osc.type = "triangle"; osc.frequency.value = freq;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.3, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t + durS);
+      osc.connect(g); g.connect(out);
+      osc.start(t); osc.stop(t + durS + 0.05);
+    }
+    function pluck(t, freq, durS, wave, gain) {
+      var osc = ctx.createOscillator(); osc.type = wave; osc.frequency.value = freq;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(gain, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + durS);
+      osc.connect(g); g.connect(out);
+      var dg = ctx.createGain(); dg.gain.value = 0.6; g.connect(dg); dg.connect(delay);
+      osc.start(t); osc.stop(t + durS + 0.05);
+    }
+    function kick(t) {
+      var o = ctx.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.12);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.25);
+    }
+    function hat(t, gain) {
+      var src = ctx.createBufferSource(); src.buffer = noise;
+      var f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7200;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(gain || 0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      src.connect(f); f.connect(g); g.connect(out);
+      src.start(t); src.stop(t + 0.07);
+    }
+    function snare(t) {
+      var src = ctx.createBufferSource(); src.buffer = noise;
+      var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1900; f.Q.value = 0.8;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      src.connect(f); f.connect(g); g.connect(out);
+      src.start(t); src.stop(t + 0.18);
+    }
+
+    var midiToF = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+    for (var b = 0; b < bars; b++) {
+      var chord = prog[b % prog.length];
+      var t0 = b * bar;
+      var padDur = bar * 1.05;
+      chord.forEach(function (n, i) {
+        if (cfg.bright || n % 12 !== chord[0] % 12) padNote(t0, midiToF(n), padDur, cfg.pad);
+      });
+      bassNote(t0, midiToF(chord[0] - 12), bar);
+      if (cfg.drums !== "none") bassNote(t0 + beat * 2, midiToF(chord[0] - 12), beat * 1.4);
+      var scale = chord.concat(chord.map(function (n) { return n + 12; }));
+      for (var e = 0; e < 8; e++) {
+        var et = t0 + e * beat / 2;
+        if (Math.random() < cfg.arpProb) {
+          var note = scale[Math.floor(Math.random() * scale.length)];
+          var wave = cfg.bright ? "triangle" : "sine";
+          if (Math.random() < 0.3) wave = "square";
+          pluck(et, midiToF(note), 0.22, wave, 0.11);
+        }
+      }
+      if (cfg.drums === "full") {
+        for (var q = 0; q < 4; q++) kick(t0 + q * beat);
+        snare(t0 + beat * 2);
+        for (var q2 = 0; q2 < 4; q2++) { hat(t0 + q2 * beat + beat / 2, 0.09); }
+      } else if (cfg.drums === "beat") {
+        kick(t0); kick(t0 + beat * 2);
+        hat(t0 + beat / 2, 0.07); hat(t0 + beat * 1.5, 0.07); hat(t0 + beat * 2.5, 0.07); hat(t0 + beat * 3.5, 0.07);
+      }
+    }
+    return ctx.startRendering();
+  }
+
+  function bufferToWav(buffer) {
+    var ch = buffer.numberOfChannels, sr = buffer.sampleRate, len = buffer.length;
+    var ab = new ArrayBuffer(44 + len * ch * 2);
+    var dv = new DataView(ab);
+    function ws(o, s) { for (var i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); }
+    ws(0, "RIFF"); dv.setUint32(4, 36 + len * ch * 2, true); ws(8, "WAVE");
+    ws(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true);
+    ws(36, "data"); dv.setUint32(40, len * ch * 2, true);
+    var off = 44;
+    for (var c = 0; c < ch; c++) {
+      var data = buffer.getChannelData(c);
+      for (var i = 0; i < len; i++) {
+        var s = Math.max(-1, Math.min(1, data[i]));
+        dv.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off += 2;
+      }
+    }
+    return new Blob([ab], { type: "audio/wav" });
+  }
+
+  async function genMusic() {
+    var prompt = promptText();
+    var sel = $("#optionsCtn").querySelectorAll("select");
+    var chosen = sel[0] ? sel[0].value : "auto";
+    var dur = sel[1] ? parseInt(sel[1].value, 10) : 15;
+    var cfg = pickGenre(prompt, chosen);
+    setStatus("Composing " + cfg.label + " music in your browser…", true);
+    try {
+      var buf = await buildMusic(cfg, dur);
+      var blob = bufferToWav(buf);
+      var url = URL.createObjectURL(blob);
+      var au = el("audio"); au.controls = true; au.autoplay = true; au.src = url;
+      var box = el("div", "resultBox");
+      box.appendChild(au);
+      var bar = el("div", "resultBar");
+      var dl = el("button", "dlBtn", "⬇ Download WAV");
+      dl.addEventListener("click", function () { downloadBlob(blob, slug(current.n) + ".wav"); });
+      bar.appendChild(dl);
+      box.appendChild(bar);
+      box.appendChild(el("div", "resultMeta", "Model: " + current.n + " · " + CAT[2].name + " · genre: " + cfg.label + " · " + dur + "s · composed live with the Web Audio API (fully free, offline)."));
+      showResult(box);
+      addHistory(current, prompt, { kind: "music", blob: blob, label: cfg.label });
+      setStatus("");
+    } catch (e) {
+      setStatus("Music synthesis failed: " + e.message);
+    }
+  }
+
+  function sfxKinds(prompt) {
+    var t = prompt.toLowerCase();
+    if (/boom|explos|thunder|impact|blast/.test(t)) return "boom";
+    if (/whoosh|swoosh|swish|wind|fly|pass/.test(t)) return "whoosh";
+    if (/chime|bell|sparkle|ting|magic|glow/.test(t)) return "chime";
+    if (/riser|rise|build|drop|intro/.test(t)) return "riser";
+    if (/zap|electric|laser|beep|tech|shock/.test(t)) return "zap";
+    if (/rain|water|storm|puddle/.test(t)) return "rain";
+    if (/pulse|heartbeat|thump|beat/.test(t)) return "pulse";
+    return "whoosh";
+  }
+
+  function buildSfx(kind, dur) {
+    var sr = 44100;
+    var ctx = new OfflineAudioContext(1, Math.floor(sr * dur), sr);
+    var out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination);
+    var noise = ctx.createBuffer(1, sr, sr);
+    var nd = noise.getChannelData(0);
+    for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+    function envOsc(wave, f0, f1, durS, gain, t0) {
+      t0 = t0 || 0;
+      var o = ctx.createOscillator(); o.type = wave;
+      o.frequency.setValueAtTime(f0, t0);
+      if (f1 !== f0) { if (f1 > f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + durS); else o.frequency.exponentialRampToValueAtTime(f1, t0 + durS); }
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + durS);
+      o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + durS + 0.05);
+    }
+    function envNoise(t0, durS, gain, freq, type) {
+      var src = ctx.createBufferSource(); src.buffer = noise;
+      var f = ctx.createBiquadFilter(); f.type = type || "bandpass"; f.frequency.value = freq;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + durS);
+      src.connect(f); f.connect(g); g.connect(out); src.start(t0); src.stop(t0 + durS + 0.05);
+    }
+    if (kind === "boom") {
+      envOsc("sine", 90, 32, dur, 0.9, 0);
+      envNoise(0, dur, 0.4, 220);
+    } else if (kind === "whoosh") {
+      envNoise(0, dur, 0.5, 900);
+      envNoise(0, dur, 0.5, 2500, "highpass");
+      envOsc("sine", 0, 0, dur, 0, 0);
+    } else if (kind === "chime") {
+      [0, 0.18, 0.36].forEach(function (t) { envOsc("sine", 880 + t * 700, 880 + t * 700, 1.2, 0.35, t); });
+      envOsc("sine", 1760, 1760, 1.4, 0.12, 0.05);
+    } else if (kind === "riser") {
+      for (var i = 0; i < 10; i++) {
+        var t = i * (dur / 10);
+        envOsc("sine", 200 + i * 180, 200 + i * 180, dur / 10, 0.08, t);
+        envNoise(t, dur / 10, 0.05 + i * 0.02, 400 + i * 300, "highpass");
+      }
+      envOsc("sine", 1200, 60, 0.5, 0.7, dur - 0.4);
+    } else if (kind === "zap") {
+      envOsc("square", 1200, 250, 0.25, 0.4, 0);
+      envOsc("sine", 250, 1800, 0.3, 0.35, 0.1);
+      envNoise(0, 0.2, 0.4, 3000, "highpass");
+    } else if (kind === "rain") {
+      var g = ctx.createGain(); g.gain.value = 0.18;
+      var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 5000;
+      var src = ctx.createBufferSource(); src.buffer = noise; src.loop = true;
+      src.connect(f); f.connect(g); g.connect(out); src.start(0);
+    } else if (kind === "pulse") {
+      for (var b = 0; b < dur * 2; b++) envOsc("sine", 140, 55, 0.18, 0.7, b * 0.5);
+    }
+    return ctx.startRendering();
+  }
+
+  async function genSfx() {
+    var prompt = promptText();
+    var dur = Math.min(8, Math.max(1.5, prompt.length / 25 + 2));
+    var kind = sfxKinds(prompt);
+    setStatus("Synthesizing " + kind + " sound effect…", true);
+    try {
+      var buf = await buildSfx(kind, dur);
+      var blob = bufferToWav(buf);
+      var url = URL.createObjectURL(blob);
+      var au = el("audio"); au.controls = true; au.autoplay = true; au.src = url;
+      var box = el("div", "resultBox");
+      box.appendChild(au);
+      var bar = el("div", "resultBar");
+      var dl = el("button", "dlBtn", "⬇ Download WAV");
+      dl.addEventListener("click", function () { downloadBlob(blob, slug(current.n) + ".wav"); });
+      bar.appendChild(dl);
+      box.appendChild(bar);
+      box.appendChild(el("div", "resultMeta", "Model: " + current.n + " · effect: " + kind + " · synthesized live in-browser."));
+      showResult(box);
+      addHistory(current, prompt, { kind: "music", blob: blob, label: kind });
+      setStatus("");
+    } catch (e) { setStatus("SFX synthesis failed: " + e.message); }
+  }
+
+  /* ---------- result + history ---------- */
+  function showResult(box) {
+    var ctn = $("#resultCtn"); ctn.textContent = "";
+    ctn.appendChild(box);
+  }
+  function addHistory(m, prompt, data) {
+    history.unshift({ m: m, p: prompt, d: data, t: Date.now() });
+    if (history.length > 20) history.pop();
+    renderHistory();
+  }
+  function renderHistory() {
+    var ctn = $("#historyListEl"); ctn.textContent = "";
+    if (!history.length) {
+      var em = el("div", "");
+      em.style.cssText = "color:var(--muted);font-size:13px;padding:14px;border:1px dashed var(--line);border-radius:10px;";
+      em.textContent = "No generations yet — your results will appear here.";
+      ctn.appendChild(em);
+      return;
+    }
+    history.forEach(function (h, idx) {
+      var it = el("div", "hItem" + (h.d.kind === "speech" ? " speech" : ""));
+      it.title = h.m.n + " — " + h.p;
+      if (h.d.img) { var im = el("img", ""); im.src = h.d.img.src; it.appendChild(im); }
+      else {
+        var ic = el("div", "ic");
+        ic.textContent = h.d.kind === "vid" ? "🎬" : h.d.kind === "vidlive" ? "🎬" : h.d.kind === "music" ? "🎵" : "🗣️";
+        it.appendChild(ic);
+      }
+      var lb = el("div", "lb", h.m.n);
+      it.appendChild(lb);
+      it.addEventListener("click", function () {
+        selectModel(h.m);
+        if (h.d.kind === "speech") return;
+        var box = el("div", "resultBox");
+        if (h.d.img) { var im2 = el("img", ""); im2.src = h.d.img.src; box.appendChild(im2); }
+        if (h.d.blob) {
+          if (h.d.v) { var v = el("video"); v.controls = true; v.loop = true; v.src = h.d.v.src; box.appendChild(v); }
+          else { var au = el("audio"); au.controls = true; au.src = URL.createObjectURL(h.d.blob); box.appendChild(au); }
+        }
+        showResult(box);
+      });
+      ctn.appendChild(it);
+    });
+  }
+
+  /* ---------- prompt helpers ---------- */
+  function promptText() {
+    var v = $("#promptInput").value.trim();
+    if (!v) {
+      v = samplePrompts(current.c);
+      $("#promptInput").value = v;
+    }
+    return v;
+  }
+
+  var AI_SAMPLES = ["a glowing jellyfish city under the sea", "an astronaut riding a skateboard on Mars", "a fox in a tiny raincoat drinking tea", "a steam train made of gingerbread"];
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  var LOCAL_POOLS = {
+    img: {
+      pre: ["A stunning", "A dreamy", "An atmospheric", "A whimsical"],
+      style: ["cinematic lighting", "vibrant colors", "highly detailed", "soft natural light", "dramatic atmosphere", "clean composition", "rich textures", "gentle depth of field"],
+      media: ["digital painting", "photorealistic", "concept art", "3d render", "beautiful illustration", "matte painting"]
+    },
+    vid: {
+      style: ["cinematic lighting", "dramatic atmosphere", "smooth motion", "shallow depth of field", "rich color grading"],
+      cam: ["slow dolly-in", "gentle pan", "aerial drone shot", "low-angle tracking shot", "smooth orbit", "handheld documentary feel"]
+    }
+  };
+
+  function localWritePrompt(raw, c) {
+    if (c !== 0 && c !== 1) return raw;
+    raw = raw.replace(/\.\s*$/, "").replace(/^(a|an)\s+/i, "");
+    if (c === 0) return pick(LOCAL_POOLS.img.pre) + " " + raw.toLowerCase() + ", " + pick(LOCAL_POOLS.img.style) + ", " + pick(LOCAL_POOLS.img.media);
+    return raw + ", " + pick(LOCAL_POOLS.vid.style) + ", " + pick(LOCAL_POOLS.vid.cam);
+  }
+
+  async function aiWrite() {
+    if (!current) { selectModel(models[0]); }
+    var raw = $("#promptInput").value.trim() || AI_SAMPLES[Math.floor(Math.random() * AI_SAMPLES.length)];
+    var c = current.c;
+    var q;
+    if (c === 0) q = "Write one detailed image-generation prompt (plain text, no quotes, no markdown, one paragraph) about: " + raw;
+    else if (c === 1) q = "Write one detailed video-generation prompt (plain text, one sentence) describing a short cinematic shot with motion, camera movement and lighting about: " + raw;
+    else if (/tts|voice|speech|speaker/.test(current.n + " " + current.d)) q = "Write a short 2-3 sentence spoken speech (plain text, natural spoken language) about: " + raw;
+    else if (/music|lyric|instrument/.test(current.n + " " + current.d)) q = "In one short line, describe a musical mood, tempo and instruments (plain text) for: " + raw;
+    else q = "In one short line, describe a sound effect (plain text) for: " + raw;
+    setStatus("AI writing your prompt...", true);
+    var wrote = false;
+    try {
+      var ctl = new AbortController();
+      var to = setTimeout(function () { ctl.abort(); }, 15000);
+      var r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(q) + "?model=openai-fast", { cache: "no-store", signal: ctl.signal });
+      clearTimeout(to);
+      var txt = (await r.text()).trim();
+      if (r.ok && txt.length > 4 && txt.charAt(0) !== "{") {
+        $("#promptInput").value = txt.replace(/^["'\u201c]|["'\u201d]$/g, "");
+        wrote = true;
+      }
+    } catch (e) { }
+    if (!wrote) {
+      $("#promptInput").value = localWritePrompt(raw, c);
+      setStatus("AI service busy — used a smart local prompt instead.");
+    } else {
+      setStatus("");
+    }
+  }
+
+  /* ---------- generate dispatch ---------- */
+  /* ---------- generate dispatch ---------- */
+  function generate() {
+    if (busy) return;
+    if (!current) { selectModel(models[0]); return; }
+    var prompt = promptText();
+    busy = true;
+    $("#genBtn").disabled = true;
+    var done = function () { busy = false; $("#genBtn").disabled = false; };
+    var p;
+    if (current.c === 0) p = genImage();
+    else if (current.c === 1) p = genVideo();
+    else if (/tts|voice|speech|speaker|dub|isolation/.test(current.n + " " + current.d)) p = genSpeech();
+    else if (/music|lyric|instrument|audio|t2a|v2a/.test(current.n + " " + current.d)) p = genMusic();
+    else p = genSfx();
+    Promise.resolve(p).then(done, done);
+  }
+
+  /* ---------- wire up ---------- */
+  $("#cnt0").textContent = models.filter(function (m) { return m.c === 0; }).length;
+  $("#cnt1").textContent = models.filter(function (m) { return m.c === 1; }).length;
+  $("#cnt2").textContent = models.filter(function (m) { return m.c === 2; }).length;
+
+  $("#searchInput").addEventListener("input", renderGrid);
+  $("#clearBtn").addEventListener("click", function () { $("#searchInput").value = ""; renderGrid(); });
+  $("#tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    tab = b.dataset.tab;
+    document.querySelectorAll("#tabs button").forEach(function (x) { x.classList.remove("active"); });
+    b.classList.add("active");
+    renderGrid();
+  });
+  $("#genBtn").addEventListener("click", generate);
+  $("#surpriseBtn").addEventListener("click", function () {
+    if (!current) selectModel(models[0]);
+    $("#promptInput").value = samplePrompts(current.c);
+    setStatus("");
+  });
+  $("#aiWriteBtn").addEventListener("click", aiWrite);
+  $("#promptInput").addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") generate();
+  });
+
+  renderGrid();
+  selectModel(models[0]);
+})();
+</script>
+
+</body>
+</html>
